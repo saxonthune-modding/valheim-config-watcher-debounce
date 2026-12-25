@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Machine-specific paths live in Environment.props, which git ignores. Copy Environment.props.example to start. -->
+  <Import Project="Environment.props" Condition="Exists('Environment.props')" />
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ConfigWatcherDebounce</AssemblyName>
+    <RootNamespace>ConfigWatcherDebounce</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <RestoreAdditionalProjectSources>https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <!-- Default Steam install locations, used when Environment.props does not set ValheimDir. -->
+  <PropertyGroup Condition="'$(ValheimDir)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">
+    <ValheimDir>C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ValheimDir)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">
+    <ValheimDir>$(HOME)/.local/share/Steam/steamapps/common/Valheim</ValheimDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ValheimDir)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">
+    <ValheimDir>$(HOME)/Library/Application Support/Steam/steamapps/common/Valheim</ValheimDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <ValheimManaged Condition="'$(ValheimManaged)' == '' And Exists('$(ValheimDir)/valheim_Data/Managed')">$(ValheimDir)/valheim_Data/Managed</ValheimManaged>
+    <ValheimManaged Condition="'$(ValheimManaged)' == '' And Exists('$(ValheimDir)/Valheim.app/Contents/Resources/Data/Managed')">$(ValheimDir)/Valheim.app/Contents/Resources/Data/Managed</ValheimManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- BepInExPack Valheim ships BepInEx 5.4.23 with HarmonyX 2.9.0; these are compile-time references only. -->
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="HarmonyX" Version="2.9.0" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="UnityEngine" HintPath="$(ValheimManaged)/UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ValheimManaged)/UnityEngine.CoreModule.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckValheimPath" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(ValheimManaged)' == ''" Text="Valheim not found at '$(ValheimDir)'. Set ValheimDir in Environment.props (see Environment.props.example)." />
+  </Target>
+
+  <!-- The copy goes to a temporary name and is then renamed over the old DLL, because a running game maps the old
+       file into memory and overwriting it in place can crash the game. -->
+  <Target Name="Deploy" AfterTargets="Build" Condition="'$(PluginDeployDir)' != ''">
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(PluginDeployDir)/$(TargetFileName).tmp" />
+    <Move SourceFiles="$(PluginDeployDir)/$(TargetFileName).tmp" DestinationFiles="$(PluginDeployDir)/$(TargetFileName)" OverwriteReadOnlyFiles="true" />
+    <Message Importance="high" Text="Copied $(TargetFileName) to $(PluginDeployDir)" />
+  </Target>
+</Project>

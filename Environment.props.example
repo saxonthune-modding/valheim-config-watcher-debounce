@@ -1,0 +1,25 @@
+<!--
+  Copy this file to Environment.props and set the paths for your machine.
+  Environment.props is ignored by git. Every property is optional.
+-->
+<Project>
+  <PropertyGroup>
+    <!--
+      The Valheim install folder. Leave it empty to use Steam's default location:
+        Windows: C:\Program Files (x86)\Steam\steamapps\common\Valheim
+        Linux:   ~/.local/share/Steam/steamapps/common/Valheim
+        macOS:   ~/Library/Application Support/Steam/steamapps/common/Valheim
+    -->
+    <ValheimDir></ValheimDir>
+
+    <!--
+      A BepInEx plugins folder to copy the DLL into after each build. Leave it empty to skip copying.
+      A Gale profile's plugins folder is:
+        Windows: %APPDATA%\com.kesomannen.gale\valheim\profiles\<profile>\BepInEx\plugins\ConfigWatcherDebounce
+        Linux:   ~/.local/share/com.kesomannen.gale/valheim/profiles/<profile>/BepInEx/plugins/ConfigWatcherDebounce
+      An r2modman profile's plugins folder is:
+        Windows: %APPDATA%\r2modmanPlus-local\Valheim\profiles\<profile>\BepInEx\plugins\ConfigWatcherDebounce
+    -->
+    <PluginDeployDir></PluginDeployDir>
+  </PropertyGroup>
+</Project>
